@@ -4,6 +4,13 @@
         "src/**/*"
     ],
     "compilerOptions": {
-        "outDir": "dist"
-    }
+        "outDir": "dist",
+        "rootDir": "src",
+        "moduleDetection": "auto",
+        "resolveJsonModule": true,
+        "types": ["node", "schema-once/mapper"]
+    },
+    "contentMappers": [
+        { "package": "schema-once", "options": { "directory": "./src/schemas" } }
+    ]
 }

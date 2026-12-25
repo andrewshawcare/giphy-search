@@ -6,6 +6,8 @@ export interface SearchParameters {
   query: string;
 }
 
+export class ImageSearchError extends Error {}
+
 export interface ImageService {
   search({ query }: SearchParameters): Promise<ImagesByYear>;
 }

@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "required": ["data"],
+  "properties": {
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["import_datetime", "images"],
+        "properties": {
+          "import_datetime": { "type": "string", "format": "giphy-timestamp" },
+          "images": {
+            "type": "object",
+            "required": ["fixed_width"],
+            "properties": {
+              "fixed_width": {
+                "type": "object",
+                "required": ["url"],
+                "properties": {
+                  "url": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
