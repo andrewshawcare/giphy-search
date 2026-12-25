@@ -1,15 +1,17 @@
 {
     "name": "api",
     "type": "module",
+    "engines": { "node": ">=22.18.0" },
     "scripts": {
-        "build": "tsc",
+        "build": "tsc --runExternalCode",
         "lint": "eslint",
-        "test": "node --import @swc-node/register/esm-register --test",
+        "test": "node --import @swc-node/register/esm-register --test 'src/**/*.test.ts'",
         "develop": "node --import @swc-node/register/esm-register --env-file=.env --watch-path=src src/main.ts"
     },
     "dependencies": {
         "express": "4.21.2",
         "cors": "2.8.5",
+        "schema-once": "0.6.0",
         "serverless-http": "3.2.0"
     },
     "devDependencies": {
@@ -17,6 +19,7 @@
         "@types/cors": "2.8.17",
         "@types/express": "5.0.1",
         "@types/supertest": "6.0.2",
-        "supertest": "7.0.0"
+        "supertest": "7.0.0",
+        "typescript": "7.1.2"
     }
 }

@@ -1,23 +1,23 @@
-import QueryString from "node:querystring";
-import { Configuration } from "../../configuration.js";
+import { compile } from "schema-once";
+import type { Configuration } from "../../configuration.js";
+import searchSchema from "../../schemas/giphy-search.schema.json" with { type: "json" };
 import {
-  ImagesByYear,
-  ImageService,
-  SearchParameters,
+  ImageSearchError,
+  type ImagesByYear,
+  type ImageService,
+  type SearchParameters,
 } from "./image-service.js";
 
-interface GiphyImageSearchResponse {
-  data: [
-    {
-      import_datetime: string;
-      images: {
-        fixed_width: {
-          url: string;
-        };
-      };
-    }
-  ];
-}
+const checkSearch = compile(searchSchema, {
+  formats: {
+    // Round-trip GIPHY's UTC timestamps to reject impossible dates like February 30.
+    "giphy-timestamp": (value: string) => {
+      const iso = value.replace(" ", "T") + ".000Z";
+      const date = new Date(iso);
+      return Number.isFinite(date.getTime()) && date.toISOString() === iso;
+    },
+  },
+});
 
 export class GiphyImageService implements ImageService {
   private readonly configuration: Configuration["giphy"];
@@ -26,40 +26,26 @@ export class GiphyImageService implements ImageService {
     this.configuration = configuration;
   }
 
-  async search({
-    query,
-  }: SearchParameters): ReturnType<ImageService["search"]> {
-    const qs = QueryString.stringify({
-      api_key: this.configuration.key,
-      q: query,
-    });
+  async search({ query }: SearchParameters): Promise<ImagesByYear> {
+    const url = new URL("/v1/gifs/search", this.configuration.origin);
+    url.searchParams.set("api_key", this.configuration.key);
+    url.searchParams.set("q", query);
 
-    const response = await fetch(
-      `${this.configuration.origin}/v1/gifs/search?${qs}`
-    );
+    const response = await fetch(url).catch(() => undefined);
+    if (!response?.ok) {
+      await response?.body?.cancel();
+      throw new ImageSearchError("GIPHY request failed");
+    }
 
-    const giphySearchResponse: GiphyImageSearchResponse = await response.json();
+    const payload: unknown = await response.json().catch(() => undefined);
+    const result = checkSearch(payload);
+    if (!result.ok) throw new ImageSearchError("Invalid GIPHY response");
 
-    return giphySearchResponse.data
-      .map(
-        ({
-          import_datetime,
-          images: {
-            fixed_width: { url },
-          },
-        }) => {
-          return { import_datetime, url };
-        }
-      )
-      .reduce((images: ImagesByYear, image) => {
-        const { import_datetime, url } = image;
-
-        const year = new Date(import_datetime).getFullYear();
-
-        images[year] = images[year] || [];
-        images[year].push(url);
-
-        return images;
-      }, {});
+    const images: ImagesByYear = {};
+    for (const image of result.value.data) {
+      const year = Number(image.import_datetime.slice(0, 4));
+      (images[year] ??= []).push(image.images.fixed_width.url);
+    }
+    return images;
   }
 }
