@@ -39,7 +39,7 @@ export class GiphyImageService implements ImageService {
 
     const payload: unknown = await response.json().catch(() => undefined);
     const result = checkSearch(payload);
-    if (!result.ok) throw new ImageSearchError("Invalid GIPHY response");
+    if (result.issues) throw new ImageSearchError("Invalid GIPHY response");
 
     const images: ImagesByYear = {};
     for (const image of result.value.data) {
