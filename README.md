@@ -6,7 +6,7 @@ Search for GIFs in a jiffy — or a giffy!
 
 ## Getting started
 
-Use Node.js 22.18 or later and run `npm ci` at the repository root.
+Use the Node.js version in [`.node-version`](.node-version) and run `npm ci` at the repository root. On Render, leave `NODE_VERSION` unset so the service uses the repository pin.
 
 The API uses its own TypeScript 7.1 compiler to infer response types from [the GIPHY schema](workspaces/api/src/schemas/giphy-search.schema.json). Run `npm run build` in a trusted checkout to enable the SchemaOnce content mapper. The web workspace and ESLint use the root compiler.
 
