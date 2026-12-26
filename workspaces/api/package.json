@@ -11,7 +11,7 @@
     "dependencies": {
         "express": "4.21.2",
         "cors": "2.8.5",
-        "schema-once": "0.6.0",
+        "schema-once": "0.8.0",
         "serverless-http": "3.2.0"
     },
     "devDependencies": {
